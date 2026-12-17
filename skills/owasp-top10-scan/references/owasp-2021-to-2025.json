@@ -1,0 +1,14 @@
+{
+  "_source": "https://top10.owasp.org/2025/0x00_2025-Introduction/",
+  "_note": "Maps OWASP Top 10:2021 category IDs (still used by many scanner rule packs) to their 2025 equivalents.",
+  "A01:2021": "A01",
+  "A02:2021": "A04",
+  "A03:2021": "A05",
+  "A04:2021": "A06",
+  "A05:2021": "A02",
+  "A06:2021": "A03",
+  "A07:2021": "A07",
+  "A08:2021": "A08",
+  "A09:2021": "A09",
+  "A10:2021": "A01"
+}
