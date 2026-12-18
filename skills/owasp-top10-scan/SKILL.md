@@ -13,9 +13,11 @@ description: >-
 
 # OWASP Top 10:2025 scan
 
-> Status: draft. Scripts referenced below are specified in
-> `docs/owasp-top10-scan/PRD.md` and not all exist yet. If a script is
-> missing, say so and do that step by hand rather than skipping it.
+> Status: M1 (Tier 0 end to end). The scripts below exist and need only Python 3
+> stdlib. Tier 1/2 tools are detected but not run yet (M2), and `report.html` is
+> not produced yet (M3). If a step's script is missing or fails, say so and do
+> that step by hand rather than skipping it. Run scripts from this skill's
+> directory (paths below are relative to it).
 
 Produce a security report for a repository, organized by the OWASP Top 10:2025. The reader is a developer or security champion who will act on it, so every finding needs a location, evidence and a fix, and the report has to be honest about what was *not* tested — a clean report from a scan that only covered two categories is worse than useless.
 
@@ -79,13 +81,29 @@ Scanners are weak on A01, A06, A07, A09 and A10, so review those yourself. Open 
 - Catch blocks that swallow errors, fail open, or leak stack traces.
 - Whether security-relevant events (login, authz failure, admin actions) are logged without logging secrets.
 
-Add each finding to the SARIF as tool `agent-review` with a confidence (`high`/`medium`/`low`). Say what you checked even when you found nothing — that goes in the coverage matrix.
+Record the review in `<out>/agent-review.json`; `normalize.py` merges it into the SARIF as tool `agent-review` (re-run steps 4 and 6 after writing it). List every category you reviewed under `reviewed`, even when you found nothing — that goes in the coverage matrix:
+
+```json
+{
+  "reviewed": [
+    {"category": "A01", "checked": "every Express route for authz middleware and per-object ownership checks", "notes": ""}
+  ],
+  "findings": [
+    {"category": "A01", "cwe": "CWE-639", "title": "IDOR on GET /api/orders/:id",
+     "file": "routes/orders.ts", "line": 42, "severity": "high", "confidence": "medium",
+     "evidence": "Order.findById(req.params.id) with no owner check",
+     "remediation": "Scope the query to the authenticated user's id."}
+  ]
+}
+```
+
+`severity` is `critical|high|medium|low|info`; `confidence` is `high|medium|low`. Never put a secret value in `evidence`.
 
 ### 6. Report
 ```bash
 python3 scripts/render_report.py --out <out>
 ```
-Writes `report.md`, `report.html` and keeps `findings.sarif`. Then reply with a short summary: counts by severity, the top 3 findings worth fixing first, and the categories with no or weak coverage.
+Writes `report.md` and keeps `findings.sarif` (`report.html` arrives in M3). Then reply with a short summary: counts by severity, the top 3 findings worth fixing first, and the categories with no or weak coverage.
 
 ## Report shape
 
