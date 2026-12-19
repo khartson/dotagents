@@ -1,0 +1,6 @@
+{
+  "_source": "OWASP Top 10:2025 category pages, 'List of Mapped CWEs' section",
+  "_owner": "Kyle - fill from the official pages; keys are 'CWE-<n>', values are 'A01'..'A10'",
+  "_todo": "248 CWEs total across the 10 categories",
+  "map": {}
+}
